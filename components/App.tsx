@@ -209,7 +209,7 @@ function Shell({ user }: { user: User }) {
           {page === "home" && <Home stats={stats} total={total} plan={planProps} />}
           {page === "routine" && <Routine {...planProps} />}
           {page === "subjects" && <Subjects stats={stats} subject={subject} act={actions} />}
-          {page === "profile" && <Profile user={user} stats={stats} total={total} h={h} today={today} rest={(d) => isRest(timeline, d)} />}
+          {page === "profile" && <Profile user={user} stats={stats} total={total} h={h} today={today} rest={(d) => isRest(timeline, d)} plan={plan} />}
           {page === "settings" && (
             <Settings name={user.name} email={user.email} topics={topics} plan={plan ?? { timeline: [], studied: [], finished: [] }} sync={sync}
               onReset={() => { window.location.hash = "home"; }}

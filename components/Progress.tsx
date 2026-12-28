@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarCheck2, ChevronLeft, ChevronRight, Flame, Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight, PartyPopper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { WEEK, bn, dayFrom, fmtDay, fmtShort, fmtTime, monthName, pct, scoreHistory, ymd, type Habit, type SubjectStat } from "@/lib/stats";
@@ -26,27 +26,10 @@ export default function Progress({ stats, h, today, rest, header }: { stats: Sub
       </div>
     );
   }
-  const facts = [
-    { label: "এখন টানা", value: `${bn(h.current)} দিন`, icon: Flame, tone: "text-orange-500 bg-orange-500/10" },
-    { label: "সেরা টানা", value: `${bn(h.best)} দিন`, icon: Trophy, tone: "text-amber-500 bg-amber-500/10" },
-    { label: "শেষ ৩০ দিনে পড়া", value: `${bn(h.hit)} / ${bn(h.due)}`, icon: CalendarCheck2, tone: "text-primary bg-primary/10" },
-  ];
   return (
     <div>
       {header}
       <div className="space-y-6">
-        <dl className="grid gap-4 sm:grid-cols-3">
-          {facts.map((f) => (
-            <Card key={f.label} className="flex-row items-center gap-4 p-5">
-              <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", f.tone)}><f.icon className="size-5" /></span>
-              <div>
-                <dt className="text-sm text-muted-foreground">{f.label}</dt>
-                <dd className="text-2xl font-semibold tracking-tight tabular-nums">{f.value}</dd>
-              </div>
-            </Card>
-          ))}
-        </dl>
-
         <div className="grid gap-6 lg:grid-cols-2">
           <Calendar h={h} today={today} name={name} rest={rest} />
           <Card>
@@ -54,7 +37,7 @@ export default function Progress({ stats, h, today, rest, header }: { stats: Sub
               <CardTitle>গ্যাপ</CardTitle>
               <CardDescription>যেসব দিনে পড়া হয়নি (ছুটি ও বিরতির দিন বাদে)</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-1 flex-col">
               {h.gaps.length ? (
                 <ul className="divide-y rounded-lg border">
                   {h.gaps.slice(0, 6).map((g) => (
@@ -64,7 +47,15 @@ export default function Progress({ stats, h, today, rest, header }: { stats: Sub
                     </li>
                   ))}
                 </ul>
-              ) : <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">কোনো গ্যাপ নেই। দারুণ!</p>}
+              ) : (
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-10 text-center">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-success/10 text-success"><PartyPopper className="size-5" /></span>
+                  <div className="space-y-1">
+                    <p className="font-medium">কোনো গ্যাপ নেই</p>
+                    <p className="text-sm text-muted-foreground">একদিনও বাদ যায়নি। এভাবেই চালিয়ে যাও!</p>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
           <ScoreLine data={scoreHistory(stats, h, today)} />

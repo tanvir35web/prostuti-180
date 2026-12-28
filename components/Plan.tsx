@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, CalendarDays, CalendarOff, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock, Coffee, Ellipsis, Flag, Play, Sparkles, Trophy, Undo2 } from "lucide-react";
+import { Backpack, BookOpen, Calculator, CalendarClock, CalendarDays, CalendarOff, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, ClipboardCheck, Clock, Coffee, Ellipsis, FileSearch, Flag, Globe, Keyboard, Languages, ListChecks, MessagesSquare, Monitor, Newspaper, NotebookPen, PenLine, Play, RotateCcw, Sparkles, Target, Trophy, Undo2, type LucideIcon } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,10 @@ import { DAYS, PLAN, WEEKS, dueBefore, fmtMin, phaseOf, type Block, type PlanDay
 import { SEED } from "@/lib/seed";
 import { bn, dayFrom, fmtDay, fmtShort, ymd } from "@/lib/stats";
 import { dateOf, statusOf, type Status } from "@/lib/timeline";
-import { SUBJECTS, fullName, type Topic } from "@/lib/types";
+import { SUBJECTS, fullName, type SubjectId, type Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { Actions } from "./App";
-import { Bubble, Fold, PageHeader, SubjectDot } from "./common";
+import { Bubble, Fold, PageHeader, SUBJECT_STYLE, SubjectDot } from "./common";
 import Row, { shortNo } from "./Row";
 
 const seedById = new Map(SEED.map((t) => [t.id, t]));
@@ -91,16 +91,49 @@ function DayPlan({ day, topics, act, live }: { day: PlanDay; topics: Topic[]; ac
   );
 }
 
+const SUBJECT_ICON: Record<SubjectId, LucideIcon> = { bangla: BookOpen, english: Languages, math: Calculator, gk: Globe };
+/** বিষয় ছাড়া কাজের আইকন, নামের শব্দ দেখে */
+const TASK_ICON: [string[], LucideIcon][] = [
+  [["টাইপিং"], Keyboard],
+  [["পরীক্ষা", "মডেল টেস্ট"], ClipboardCheck],
+  [["রিভিশন"], RotateCcw],
+  [["ভুল"], NotebookPen],
+  [["খাতা দেখা"], FileSearch],
+  [["লিখিত"], PenLine],
+  [["ভাইভা"], MessagesSquare],
+  [["সাম্প্রতিক", "শব্দ"], Newspaper],
+  [["কম্পিউটার", "ব্যবহারিক"], Monitor],
+  [["দুর্বল", "ঘাটতি"], Target],
+  [["গোছানো"], Backpack],
+];
+const taskIcon = (t = "") => TASK_ICON.find(([keys]) => keys.some((k) => t.includes(k)))?.[1] ?? ListChecks;
+
+/** আজকের সময় কোন কাজে কতটা, রঙিন ভাগে */
+function TimeBar({ day }: { day: PlanDay }) {
+  return (
+    <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+      {day.blocks.map((b, i) => (
+        <span key={i} title={`${b.s ? nameOf(b.s) : b.t}: ${fmtMin(b.m)}`} style={{ flexGrow: b.m }}
+          className={cn("h-full first:rounded-l-full last:rounded-r-full", b.s ? SUBJECT_STYLE[b.s].dot : "bg-muted-foreground/25")} />
+      ))}
+    </div>
+  );
+}
+
 function PlanRow({ b, find, topics, act, live }: { b: Block; find: Find; topics: Topic[]; act: Actions; live?: boolean }) {
   // শেষ দিনের লেকচারে সরাসরি টিক দেওয়া যায়, যদি চ্যাপ্টারটা এখনো থাকে।
   const tick = live && b.last ? topics.find((t) => t.id === b.r![0]) : undefined;
+  const Icon = b.s ? SUBJECT_ICON[b.s] : taskIcon(b.t);
   return (
-    <li className="flex gap-3 p-4">
-      <span className={cn("mt-1.5 shrink-0", !b.s && "size-2 rounded-full bg-muted-foreground/40")}>{b.s && <SubjectDot id={b.s} />}</span>
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-medium leading-snug">{b.s ? nameOf(b.s) : b.t}</h3>
-          <Badge variant="secondary" className="shrink-0 gap-1 font-normal tabular-nums"><Clock className="size-3" />{fmtMin(b.m)}</Badge>
+    <li className="flex gap-3.5 p-4">
+      <span aria-hidden="true" className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg",
+        b.s ? cn(SUBJECT_STYLE[b.s].soft, SUBJECT_STYLE[b.s].text) : "bg-muted text-muted-foreground")}>
+        <Icon className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="font-semibold leading-snug">{b.s ? nameOf(b.s) : b.t}</h3>
+          <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums"><Clock className="size-3" />{fmtMin(b.m)}</span>
         </div>
         <Lectures b={b} find={find} />
         {b.g?.map((g) => (
@@ -178,36 +211,48 @@ export function TodayPlan(p: PlanProps) {
   const late = dueBefore(st.n).map((id) => topics.find((t) => t.id === id)).filter((t): t is Topic => !!t && t.doneAt === null);
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="tabular-nums">দিন {bn(st.n)} / {bn(DAYS)}</Badge>
-            <Badge variant="secondary">{phaseOf(st.n)}</Badge>
+      <CardHeader className="flex flex-col items-stretch gap-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <span className="font-semibold text-primary tabular-nums">দিন {bn(st.n)}</span>
+              <span className="text-muted-foreground tabular-nums">/ {bn(DAYS)}</span>
+              <span aria-hidden="true" className="text-muted-foreground/50">•</span>
+              <span className="text-muted-foreground">{phaseOf(st.n)}</span>
+            </p>
+            <CardTitle className="text-2xl tracking-tight">{day.kind === "exam" ? day.title : day.kind === "off" ? "আজ ছুটি" : "আজকের পড়া"}</CardTitle>
           </div>
-          <CardTitle className="text-xl">{day.kind === "exam" ? day.title : day.kind === "off" ? "আজ ছুটি" : "আজকের পড়া"}</CardTitle>
-          {day.kind !== "off" && <CardDescription className="flex items-center gap-1.5"><Clock className="size-3.5" />মোট {total(day)}</CardDescription>}
+          {/* বিরতি কালেভদ্রে লাগে, তাই সামনে না রেখে ছোট মেনুতে */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label="আরও অপশন" className="-mt-1 -mr-1 text-muted-foreground"><Ellipsis /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuItem asChild><a href="#routine"><CalendarDays />পুরো রুটিন দেখো</a></DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {st.pauseNext
+                ? <DropdownMenuItem onSelect={plan.resume}><Undo2 />কালকের বিরতি বাতিল করো</DropdownMenuItem>
+                : (
+                  <DropdownMenuItem onSelect={() => setAsking(true)} className="items-start">
+                    <CalendarOff className="mt-0.5" />
+                    <span className="flex flex-col">
+                      রুটিনে বিরতি দাও
+                      <span className="text-xs text-muted-foreground">জরুরি কাজ বা অসুস্থতায় কিছুদিন পড়া বন্ধ রাখতে</span>
+                    </span>
+                  </DropdownMenuItem>
+                )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-        {/* বিরতি কালেভদ্রে লাগে, তাই সামনে না রেখে ছোট মেনুতে */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="আরও অপশন" className="-mt-1 -mr-1 text-muted-foreground"><Ellipsis /></Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60">
-            <DropdownMenuItem asChild><a href="#routine"><CalendarDays />পুরো রুটিন দেখো</a></DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {st.pauseNext
-              ? <DropdownMenuItem onSelect={plan.resume}><Undo2 />কালকের বিরতি বাতিল করো</DropdownMenuItem>
-              : (
-                <DropdownMenuItem onSelect={() => setAsking(true)} className="items-start">
-                  <CalendarOff className="mt-0.5" />
-                  <span className="flex flex-col">
-                    রুটিনে বিরতি দাও
-                    <span className="text-xs text-muted-foreground">জরুরি কাজ বা অসুস্থতায় কিছুদিন পড়া বন্ধ রাখতে</span>
-                  </span>
-                </DropdownMenuItem>
-              )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {day.kind !== "off" && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-1.5 text-muted-foreground"><Clock className="size-3.5" />আজ মোট সময়</span>
+              <span className="font-medium tabular-nums">{total(day)}</span>
+            </div>
+            <TimeBar day={day} />
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         <DayPlan day={day} topics={topics} act={act} live />

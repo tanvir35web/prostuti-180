@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { bn, fmtDay, pct, type SubjectStat } from "@/lib/stats";
 import { MARKS } from "@/lib/types";
-import { QUOTES, quoteFor } from "@/lib/quotes";
+import { quoteFor } from "@/lib/quotes";
 import { statusOf } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 import { Quote } from "lucide-react";
@@ -13,16 +13,15 @@ import { TodayPlan, type PlanProps } from "./Plan";
 
 /** প্রতিদিন একটি অনুপ্রেরণার কথা */
 function DailyQuote({ today, routineDay }: { today: number; routineDay: number | null }) {
-  const { index, text } = quoteFor(today, routineDay);
+  const { text } = quoteFor(today, routineDay);
   return (
     <Card className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-card to-card">
       <Quote aria-hidden="true" className="pointer-events-none absolute -top-2 -right-2 size-24 rotate-180 text-primary/[0.04]" />
       <CardHeader>
         <CardDescription className="text-xs font-medium tracking-wide text-primary">আজকের অনুপ্রেরণা</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent>
         <blockquote className="text-base leading-relaxed font-medium text-pretty">{text}</blockquote>
-        <p className="text-xs text-muted-foreground tabular-nums">{bn(index + 1)} / {bn(QUOTES.length)}</p>
       </CardContent>
     </Card>
   );

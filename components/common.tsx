@@ -47,11 +47,12 @@ export function SyncBadge({ sync, className }: { sync: Sync; className?: string 
   const online = useSyncExternalStore(subNet, () => navigator.onLine, () => true);
   // নেট আছে কিন্তু সার্ভারের উত্তর এখনো আসেনি: এটা অফলাইন নয়, সিঙ্ক চলছে।
   const state = sync === "offline" && online ? "saving" : sync;
-  const text = { synced: "সিঙ্ক আছে", saving: "সিঙ্ক হচ্ছে…", offline: "অফলাইন" }[state];
+  // সব ঠিক থাকলে কিছুই দেখায় না; শুধু সেভ বাকি থাকলে বা অফলাইনে জানায়
+  if (state === "synced") return null;
   return (
     <span className={cn("inline-flex items-center gap-2 text-xs text-muted-foreground", className)} role="status">
-      <span className={cn("size-2 rounded-full", state === "synced" ? "bg-success" : state === "saving" ? "animate-pulse bg-amber-500" : "bg-destructive")} />
-      {text}
+      <span className={cn("size-2 rounded-full", state === "saving" ? "animate-pulse bg-amber-500" : "bg-destructive")} />
+      {state === "saving" ? "সেভ হচ্ছে…" : "অফলাইন"}
     </span>
   );
 }

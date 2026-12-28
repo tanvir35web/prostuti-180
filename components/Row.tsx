@@ -23,14 +23,14 @@ export default function Row({ t, label, act, tag, editable }: { t: Topic; label:
   return (
     <li id={`ch-${t.id}`} className="group flex scroll-mt-24 items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40">
       <button role="checkbox" aria-checked={done} aria-label={`${tag ? tag + " " : ""}${t.no} ${t.items[0] ?? ""}`}
-        className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => act.toggle(t)}>
+        className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:-m-1 max-md:p-1 active:scale-95 transition-transform" onClick={() => act.toggle(t)}>
         <Bubble on={done} label={label} className="hover:border-primary" />
       </button>
       <div className="min-w-0 flex-1 space-y-1 pt-0.5">
         <p className={cn("text-sm leading-relaxed", done && "text-muted-foreground")}>
           {items.length ? items.join("; ") : t.no}
           {long && (
-            <button className="ml-1.5 text-xs font-medium text-primary hover:underline" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <button className="ml-1.5 text-xs font-medium text-primary hover:underline max-md:-my-2 max-md:px-1 max-md:py-2" aria-expanded={open} onClick={() => setOpen(!open)}>
               {open ? "কম দেখাও" : `আরও ${bn(t.items.length - 3)}টি`}
             </button>
           )}

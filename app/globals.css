@@ -220,3 +220,23 @@
 @media (prefers-reduced-motion: reduce) {
   .row-flash { animation: none; }
 }
+
+/* iOS Safari: তারিখের ঘর নিজের মাপে চওড়া হয়ে বাক্স থেকে বেরিয়ে যায়; বাক্সের মাপেই রাখা */
+@layer base {
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.5em;
+  }
+}

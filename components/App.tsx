@@ -181,16 +181,12 @@ function Shell({ user }: { user: User }) {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        {/* মোবাইল: উপরে ছোট হেডার */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/80 px-4 py-3 backdrop-blur md:hidden">
-          <a href="#home" className="flex items-center gap-2">
-            <Logo className="size-7" />
-            <span className="font-semibold tracking-tight">চাকরি প্রস্তুতি</span>
-          </a>
-          <SyncBadge sync={sync} />
-        </header>
+        {/* মোবাইল: উপরে হেডার নেই; সেভ বাকি থাকলে বা অফলাইনে শুধু একটা ছোট পিল ভেসে থাকে */}
+        <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-30 flex justify-center md:hidden">
+          <SyncBadge sync={sync} className="rounded-full border bg-background/90 px-3 py-1.5 shadow-sm backdrop-blur" />
+        </div>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 md:px-8 md:pt-10 md:pb-12">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-32 sm:px-6 md:px-8 md:pt-10 md:pb-12">
           {page === "home" && <Home stats={stats} total={total} plan={planProps} />}
           {page === "routine" && <Routine {...planProps} />}
           {page === "subjects" && <Subjects stats={stats} subject={subject} act={actions} />}
@@ -206,7 +202,7 @@ function Shell({ user }: { user: User }) {
         <nav aria-label="মূল মেনু" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
           {NAV.map((n) => (
             <a key={n.id} href={`#${n.id}`} aria-current={page === n.id ? "page" : undefined}
-              className={cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground transition-colors", page === n.id && "text-primary")}>
+              className={cn("flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-xs font-medium text-muted-foreground transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95", page === n.id && "text-primary")}>
               <n.icon className="size-5" strokeWidth={page === n.id ? 2.25 : 1.75} />
               {n.label}
             </a>

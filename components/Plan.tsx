@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { PlanState } from "@/lib/db";
 import { DAYS, PLAN, WEEKS, dueBefore, fmtMin, phaseOf, type Block, type PlanDay } from "@/lib/routine";
 import { SEED } from "@/lib/seed";
@@ -19,6 +18,7 @@ import { dateOf, statusOf, type Status } from "@/lib/timeline";
 import { SUBJECTS, fullName, type SubjectId, type Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { Actions } from "./App";
+import { ChoiceSelect } from "./ChoiceSelect";
 import { Bubble, Fold, PageHeader, SUBJECT_STYLE, SubjectDot } from "./common";
 import Row, { shortNo } from "./Row";
 
@@ -148,7 +148,7 @@ function PlanRow({ b, find, topics, act, live }: { b: Block; find: Find; topics:
         ))}
         {tick && (
           <button role="checkbox" aria-checked={tick.doneAt !== null} aria-label={`${fullName(tick)} শেষ`} onClick={() => act.toggle(tick)}
-            className={cn("mt-2 inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition-colors hover:bg-muted",
+            className={cn("mt-2 inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition-colors hover:bg-muted max-md:min-h-11 max-md:py-1.5 max-md:pr-4 max-md:pl-1.5 active:scale-[0.98]",
               tick.doneAt !== null && "border-primary/40 bg-primary/5 text-primary")}>
             <Bubble on={tick.doneAt !== null} label={shortNo(tick, 0)} size="sm" />
             পুরো লেকচার শেষ
@@ -225,7 +225,7 @@ export function TodayPlan(p: PlanProps) {
           {/* বিরতি কালেভদ্রে লাগে, তাই সামনে না রেখে ছোট মেনুতে */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="আরও অপশন" className="-mt-1 -mr-1 text-muted-foreground"><Ellipsis /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label="আরও অপশন" className="-mt-1 -mr-1 text-muted-foreground max-md:-mt-2 max-md:-mr-2"><Ellipsis /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
               <DropdownMenuItem asChild><a href="#routine"><CalendarDays />পুরো রুটিন দেখো</a></DropdownMenuItem>
@@ -272,7 +272,7 @@ export function TodayPlan(p: PlanProps) {
         {st.pauseNext && (
           <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             <CalendarOff className="size-4" />কাল থেকে রুটিনে বিরতি শুরু হবে।
-            <Button variant="link" size="sm" className="h-auto p-0" onClick={plan.resume}>বাতিল করো</Button>
+            <Button variant="link" size="sm" className="h-auto p-0 max-md:h-10 max-md:px-1" onClick={plan.resume}>বাতিল করো</Button>
           </p>
         )}
       </CardContent>
@@ -424,12 +424,8 @@ export default function Routine(p: PlanProps) {
       <PageHeader title="রুটিন" description={`${bn(DAYS)} দিন, ${bn(WEEKS)} সপ্তাহ। যেকোনো দিনে চাপ দিলে সেদিনের পড়া দেখাবে।`} />
       <div className="mb-5 flex items-center gap-2">
         <Button variant="outline" size="icon" aria-label="আগের সপ্তাহ" disabled={week === 1} onClick={() => move(week - 1)}><ChevronLeft /></Button>
-        <Select value={String(week)} onValueChange={(v) => move(+v)}>
-          <SelectTrigger aria-label="সপ্তাহ" className="flex-1 sm:max-w-sm"><SelectValue /></SelectTrigger>
-          <SelectContent className="max-h-80">
-            {Array.from({ length: WEEKS }, (_, i) => <SelectItem key={i} value={String(i + 1)}>সপ্তাহ {bn(i + 1)}: {phaseOf(i * 7 + 1)}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <ChoiceSelect label="সপ্তাহ" value={String(week)} onChange={(v) => move(+v)} className="flex-1 sm:max-w-sm" contentClassName="max-h-80"
+          options={Array.from({ length: WEEKS }, (_, i) => ({ value: String(i + 1), label: `সপ্তাহ ${bn(i + 1)}: ${phaseOf(i * 7 + 1)}` }))} />
         <Button variant="outline" size="icon" aria-label="পরের সপ্তাহ" disabled={week === WEEKS} onClick={() => move(week + 1)}><ChevronRight /></Button>
       </div>
       <div className="space-y-3" key={week}>
@@ -453,7 +449,7 @@ export default function Routine(p: PlanProps) {
                 <ChevronDown className="fold-chevron size-4 shrink-0 text-muted-foreground" />
               </>}>
               <DayPlan day={d} topics={topics} act={act} live={isToday} />
-              {t.length > 0 && !isToday && <Button variant="link" size="sm" className="h-auto px-0" onClick={() => setJumping(d.n)}>আজকে দিন {bn(d.n)} ধরো</Button>}
+              {t.length > 0 && !isToday && <Button variant="link" size="sm" className="h-auto px-0 max-md:h-10 max-md:px-0" onClick={() => setJumping(d.n)}>আজকে দিন {bn(d.n)} ধরো</Button>}
             </Fold>
           );
         })}

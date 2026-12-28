@@ -50,7 +50,7 @@ function SubjectCard({ s, active, select, open }: { s: SubjectStat; active: bool
         <span className={cn("text-xl font-semibold tracking-tight tabular-nums", style.text)}>{pct(pctOf(s))}</span>
       </button>
 
-      <ol className="grid grid-cols-[repeat(auto-fill,minmax(1.375rem,1fr))] gap-1" aria-label={`${s.name}-এর চ্যাপ্টার`}>
+      <ol className="grid grid-cols-[repeat(auto-fill,minmax(2rem,1fr))] gap-1.5 md:grid-cols-[repeat(auto-fill,minmax(1.375rem,1fr))] md:gap-1" aria-label={`${s.name}-এর চ্যাপ্টার`}>
         {s.topics.map((t, i) => {
           const done = t.doneAt !== null;
           return (
@@ -61,7 +61,7 @@ function SubjectCard({ s, active, select, open }: { s: SubjectStat; active: bool
                     aria-label={`${fullName(t)}${done ? ", শেষ" : ""}`}
                     onClick={(e) => { e.stopPropagation(); open(t); }}
                     className={cn(
-                      "flex aspect-square w-full items-center justify-center rounded-[5px] text-[10px] font-medium tabular-nums transition-transform outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
+                      "flex aspect-square w-full items-center justify-center rounded-[5px] text-xs font-medium md:text-[10px] max-md:rounded-md tabular-nums transition-transform outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
                       done ? cn(style.dot, "text-white") : "bg-muted text-muted-foreground/70 hover:bg-muted-foreground/20",
                     )}
                   >

@@ -32,7 +32,7 @@ function ThemePicker() {
         const on = mounted && theme === t.id;
         return (
           <button key={t.id} role="radio" aria-checked={on} onClick={() => setTheme(t.id)}
-            className={cn("flex flex-col items-center gap-2 rounded-lg border px-3 py-3 text-sm transition-colors hover:bg-muted",
+            className={cn("flex flex-col items-center gap-2 rounded-lg border px-3 py-3 text-sm transition-colors hover:bg-muted max-md:rounded-xl max-md:py-4 active:scale-[0.98]",
               on && "border-primary bg-primary/5 text-primary ring-1 ring-primary")}>
             <t.icon className="size-4" />{t.label}
           </button>

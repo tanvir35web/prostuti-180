@@ -283,24 +283,72 @@ function PauseDialog({ open, n, doneToday, close, pick }: { open: boolean; n: nu
 
 const iso = (day: number) => { const { y, m, d } = ymd(day); return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; };
 
+/** রুটিনের চারটি ধাপ: শুরুর দিন, শেষের দিন, রঙ */
+const PHASES = [
+  { from: 1, to: 112, name: "নতুন পড়া", note: "চার বিষয়ের সব চ্যাপ্টার, মাঝে মাঝে রিভিশন", bar: "bg-primary" },
+  { from: 113, to: 140, name: "দ্বিতীয় রিভিশন ও লিখিত", note: "পুরো সিলেবাস আবার, লিখিত অনুশীলন ও সাপ্তাহিক পরীক্ষা", bar: "bg-sky-500" },
+  { from: 141, to: 175, name: "মডেল টেস্ট ও ভাইভা", note: "মডেল টেস্ট, পূর্ণ পরীক্ষা ও ভাইভা অনুশীলন", bar: "bg-amber-500" },
+  { from: 176, to: DAYS, name: "শেষ প্রস্তুতি", note: "সূত্র, ভুলের খাতা আর সাম্প্রতিক ঝালিয়ে নেওয়া", bar: "bg-emerald-500" },
+];
+
 function Start({ today, plan }: PlanProps) {
   const [v, setV] = useState(iso(today));
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const start = valid ? (() => { const [y, m, d] = v.split("-").map(Number); return dayFrom(y, m - 1, d); })() : null;
+  const quick = [{ label: "আজ", day: today }, { label: "কাল", day: today + 1 }];
   return (
-    <Card className="overflow-hidden">
-      <div className="bg-gradient-to-br from-primary/15 via-primary/5 to-transparent px-6 pt-6 pb-2">
-        <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30"><CalendarClock className="size-5" /></span>
-      </div>
-      <CardHeader>
-        <CardTitle className="text-xl">১৮০ দিনের রুটিন শুরু করো</CardTitle>
-        <CardDescription>প্রতিদিন কোন টপিক কতক্ষণ পড়বে, আর কবে পরীক্ষা, সব ঠিক করা আছে। শুধু প্রথম দিনটা বেছে নাও।</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); const [y, m, d] = v.split("-").map(Number); plan.start(dayFrom(y, m - 1, d)); }}>
-          <div className="flex-1 space-y-2">
-            <Label htmlFor="start">প্রথম দিন</Label>
-            <Input id="start" type="date" value={v} required onChange={(e) => setV(e.target.value)} />
+    <Card className="relative flex flex-col overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-primary/10 to-transparent" />
+      <CardHeader className="relative">
+        <div className="flex items-start gap-4">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30"><CalendarClock className="size-5" /></span>
+          <div className="space-y-1.5">
+            <CardTitle className="text-xl">{bn(DAYS)} দিনের রুটিন শুরু করো</CardTitle>
+            <CardDescription>প্রতিদিন কোন টপিক কতক্ষণ পড়বে, কবে রিভিশন আর কবে পরীক্ষা, সব ঠিক করা আছে। তোমাকে শুধু প্রথম দিনটা বেছে নিতে হবে।</CardDescription>
           </div>
-          <Button type="submit" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(v)}><Play />রুটিন শুরু করো</Button>
+        </div>
+      </CardHeader>
+
+      <CardContent className="relative flex flex-1 flex-col gap-6">
+        <section className="space-y-3">
+          <h3 className="text-sm font-medium">রুটিনের ধাপ</h3>
+          <div className="flex h-2 gap-1 overflow-hidden rounded-full" aria-hidden="true">
+            {PHASES.map((ph) => <span key={ph.name} className={cn("h-full rounded-full", ph.bar)} style={{ flexGrow: ph.to - ph.from + 1 }} />)}
+          </div>
+          <ol className="grid gap-2 sm:grid-cols-2">
+            {PHASES.map((ph, i) => (
+              <li key={ph.name} className="flex gap-3 rounded-lg border bg-muted/30 p-3">
+                <span className={cn("mt-1 size-2.5 shrink-0 rounded-full", ph.bar)} />
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-sm font-medium">{bn(i + 1)}. {ph.name}</p>
+                  <p className="text-xs text-muted-foreground">দিন {bn(ph.from)}–{bn(ph.to)} · {bn(ph.to - ph.from + 1)} দিন</p>
+                  <p className="text-xs text-muted-foreground">{ph.note}</p>
+                  {start != null && <p className="text-xs tabular-nums text-foreground/80">{fmtShort(start + ph.from - 1)} – {fmtShort(start + ph.to - 1)}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <form className="mt-auto space-y-3 rounded-xl border bg-muted/40 p-4" onSubmit={(e) => { e.preventDefault(); if (start != null) plan.start(start); }}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label htmlFor="start">কোন দিন থেকে শুরু করবে?</Label>
+            <div className="flex gap-1.5">
+              {quick.map((q) => (
+                <Button key={q.label} type="button" size="sm" variant={start === q.day ? "secondary" : "ghost"} onClick={() => setV(iso(q.day))}>{q.label}</Button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Input id="start" type="date" value={v} required onChange={(e) => setV(e.target.value)} className="sm:flex-1" />
+            <Button type="submit" disabled={start == null} className="sm:w-auto"><Play />রুটিন শুরু করো</Button>
+          </div>
+          {start != null && (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <Flag className="size-3.5" />শুরু <span className="font-medium text-foreground">{fmtDay(start)}</span>
+              <span aria-hidden="true">→</span>শেষ <span className="font-medium text-foreground">{fmtDay(start + DAYS - 1)}</span>
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>

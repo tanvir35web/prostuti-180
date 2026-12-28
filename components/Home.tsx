@@ -4,24 +4,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { bn, fmtDay, pct, type SubjectStat } from "@/lib/stats";
 import { MARKS } from "@/lib/types";
-import { quoteFor } from "@/lib/quotes";
+import { QUOTES, quoteFor } from "@/lib/quotes";
+import { statusOf } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 import { Quote } from "lucide-react";
 import { SUBJECT_STYLE, SubjectDot } from "./common";
 import { TodayPlan, type PlanProps } from "./Plan";
 
 /** প্রতিদিন একটি অনুপ্রেরণার কথা */
-function DailyQuote({ today, start }: { today: number; start: number | null }) {
-  const { index, text } = quoteFor(today, start);
+function DailyQuote({ today, routineDay }: { today: number; routineDay: number | null }) {
+  const { index, text } = quoteFor(today, routineDay);
   return (
     <Card className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-card to-card">
-      <Quote aria-hidden="true" className="pointer-events-none absolute -top-2 -right-2 size-24 rotate-180 text-primary/10" />
+      <Quote aria-hidden="true" className="pointer-events-none absolute -top-2 -right-2 size-24 rotate-180 text-primary/[0.04]" />
       <CardHeader>
         <CardDescription className="text-xs font-medium tracking-wide text-primary">আজকের অনুপ্রেরণা</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <blockquote className="text-base leading-relaxed font-medium text-pretty">{text}</blockquote>
-        <p className="text-xs text-muted-foreground tabular-nums">{bn(index + 1)} / {bn(180)}</p>
+        <p className="text-xs text-muted-foreground tabular-nums">{bn(index + 1)} / {bn(QUOTES.length)}</p>
       </CardContent>
     </Card>
   );
@@ -48,6 +49,8 @@ function Ring({ value }: { value: number }) {
 export default function Home({ stats, total, plan }: { stats: SubjectStat[]; total: number; plan: PlanProps }) {
   const all = stats.reduce((n, s) => n + s.topics.length, 0);
   const done = stats.reduce((n, s) => n + s.done, 0);
+  const st = plan.state ? statusOf(plan.state.timeline, plan.today) : null;
+  const routineDay = st?.kind === "on" ? st.n : null;
   return (
     <div className="space-y-6">
       <header className="space-y-1">
@@ -77,7 +80,7 @@ export default function Home({ stats, total, plan }: { stats: SubjectStat[]; tot
               </ul>
             </CardContent>
           </Card>
-          <DailyQuote today={plan.today} start={plan.state?.timeline[0]?.d ?? null} />
+          <DailyQuote today={plan.today} routineDay={routineDay} />
         </div>
       </div>
     </div>

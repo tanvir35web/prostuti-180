@@ -19,6 +19,15 @@ export const SubjectDot = ({ id, className }: { id: SubjectId; className?: strin
   <span aria-hidden="true" className={cn("inline-block size-2 shrink-0 rounded-full", SUBJECT_STYLE[id].dot, className)} />
 );
 
+/** নামের প্রথম অক্ষরের গোল ছবি */
+export function Avatar({ name, className }: { name: string; className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn("flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary", className)}>
+      {name ? Array.from(name)[0].toUpperCase() : "?"}
+    </span>
+  );
+}
+
 /** গোল চ্যাপ্টার নম্বর; শেষ হলে ভরাট আর টিক */
 export function Bubble({ on, label, size = "md", className }: { on: boolean; label: string; size?: "sm" | "md"; className?: string }) {
   return (

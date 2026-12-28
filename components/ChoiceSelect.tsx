@@ -21,7 +21,7 @@ export function ChoiceSelect({ value, onChange, options, label, className, conte
   return (
     <div className={cn("min-w-0", className)}>
       {/* মোবাইল: নেটিভ */}
-      <div className="relative md:hidden">
+      <div className="relative desk:hidden">
         <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}
           className="h-11 w-full appearance-none truncate rounded-xl border border-input bg-transparent pr-10 pl-3.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30">
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -29,7 +29,7 @@ export function ChoiceSelect({ value, onChange, options, label, className, conte
         <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
       </div>
       {/* ডেস্কটপ: shadcn */}
-      <div className="hidden md:block">
+      <div className="hidden desk:block">
         <Select value={value} onValueChange={onChange}>
           <SelectTrigger aria-label={label} className="w-full"><SelectValue /></SelectTrigger>
           <SelectContent className={contentClassName}>

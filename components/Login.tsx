@@ -100,7 +100,7 @@ export default function Login() {
               <div className="flex items-center justify-between">
                 <Label htmlFor="pass">পাসওয়ার্ড</Label>
                 {!up && (
-                  <button type="button" className="text-xs font-medium text-primary underline-offset-4 hover:underline max-md:-my-2 max-md:py-2 max-md:text-sm" onClick={() => setMsg({ kind: "info", text: FORGOT })}>
+                  <button type="button" className="text-xs font-medium text-primary underline-offset-4 hover:underline touch:-my-2 touch:py-2 touch:text-sm" onClick={() => setMsg({ kind: "info", text: FORGOT })}>
                     ভুলে গেছি?
                   </button>
                 )}

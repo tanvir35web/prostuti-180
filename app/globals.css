@@ -3,6 +3,14 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* মোবাইল ডিজাইন: ছোট স্ক্রিন, বা টাচ স্ক্রিন (আইপ্যাড, ট্যাবলেট), যেখানে মাউস নেই */
+@custom-variant touch {
+  @media (max-width: 47.98rem), (hover: none), (pointer: coarse) {
+    @slot;
+  }
+}
+/* ডেস্কটপ ডিজাইন: বড় স্ক্রিন আর মাউস/ট্র্যাকপ্যাড */
+@custom-variant desk (@media (min-width: 48rem) and (hover: hover) and (pointer: fine));
 
 @theme inline {
     --font-heading: var(--font-geist), var(--font-bn), ui-sans-serif, system-ui, sans-serif;

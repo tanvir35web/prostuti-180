@@ -7,9 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { WEEK, bn, dayFrom, fmtDay, fmtShort, fmtTime, monthName, pct, scoreHistory, ymd, type Habit, type SubjectStat } from "@/lib/stats";
 import { fullName } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { PageHeader, SubjectDot } from "./common";
+import { SubjectDot } from "./common";
 
-export default function Progress({ stats, h, today, rest }: { stats: SubjectStat[]; h: Habit; today: number; rest: (day: number) => boolean }) {
+export default function Progress({ stats, h, today, rest, header }: { stats: SubjectStat[]; h: Habit; today: number; rest: (day: number) => boolean; header: React.ReactNode }) {
   const [more, setMore] = useState(false);
   const name = (id: string) => stats.find((s) => s.id === id)!.name;
   const log = [...h.byDay.entries()].sort((a, b) => b[0] - a[0]);
@@ -17,7 +17,7 @@ export default function Progress({ stats, h, today, rest }: { stats: SubjectStat
   if (h.first === null) {
     return (
       <div>
-        <PageHeader title="অগ্রগতি" />
+        {header}
         <Card className="items-center gap-3 py-16 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"><ChartPlaceholder /></span>
           <p className="font-medium">এখনো কোনো হিসাব নেই</p>
@@ -33,7 +33,7 @@ export default function Progress({ stats, h, today, rest }: { stats: SubjectStat
   ];
   return (
     <div>
-      <PageHeader title="অগ্রগতি" description="পড়ার ধারাবাহিকতা, গ্যাপ আর সিলেবাস কতটা শেষ হলো।" />
+      {header}
       <div className="space-y-6">
         <dl className="grid gap-4 sm:grid-cols-3">
           {facts.map((f) => (

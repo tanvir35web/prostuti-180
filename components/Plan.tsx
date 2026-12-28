@@ -148,7 +148,7 @@ function PlanRow({ b, find, topics, act, live }: { b: Block; find: Find; topics:
         ))}
         {tick && (
           <button role="checkbox" aria-checked={tick.doneAt !== null} aria-label={`${fullName(tick)} শেষ`} onClick={() => act.toggle(tick)}
-            className={cn("mt-2 inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition-colors hover:bg-muted max-md:min-h-11 max-md:py-1.5 max-md:pr-4 max-md:pl-1.5 active:scale-[0.98]",
+            className={cn("mt-2 inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition-colors hover:bg-muted touch:min-h-11 touch:py-1.5 touch:pr-4 touch:pl-1.5 active:scale-[0.98]",
               tick.doneAt !== null && "border-primary/40 bg-primary/5 text-primary")}>
             <Bubble on={tick.doneAt !== null} label={shortNo(tick, 0)} size="sm" />
             পুরো লেকচার শেষ
@@ -196,7 +196,7 @@ export function TodayPlan(p: PlanProps) {
       </Hero>
     );
   }
-  if (st.kind === "over") return <Hero icon={Trophy} title="১৮০ দিন শেষ" text="পুরো রুটিন শেষ করেছো। অগ্রগতি পেজে পুরো হিসাব দেখো।" />;
+  if (st.kind === "over") return <Hero icon={Trophy} title="১৮০ দিন শেষ" text="পুরো রুটিন শেষ করেছো। প্রোফাইলে পুরো হিসাব দেখো।" />;
   if (st.kind === "paused") {
     return (
       <Hero icon={CalendarOff} title="রুটিন এখন বিরতিতে আছে" text={`ফিরে এলে দিন ${bn(st.resume)} থেকে আবার শুরু হবে। বিরতির দিনগুলো গ্যাপ হিসেবে ধরা হবে না।`}>
@@ -225,7 +225,7 @@ export function TodayPlan(p: PlanProps) {
           {/* বিরতি কালেভদ্রে লাগে, তাই সামনে না রেখে ছোট মেনুতে */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="আরও অপশন" className="-mt-1 -mr-1 text-muted-foreground max-md:-mt-2 max-md:-mr-2"><Ellipsis /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label="আরও অপশন" className="-mt-1 -mr-1 text-muted-foreground touch:-mt-2 touch:-mr-2"><Ellipsis /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
               <DropdownMenuItem asChild><a href="#routine"><CalendarDays />পুরো রুটিন দেখো</a></DropdownMenuItem>
@@ -272,7 +272,7 @@ export function TodayPlan(p: PlanProps) {
         {st.pauseNext && (
           <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             <CalendarOff className="size-4" />কাল থেকে রুটিনে বিরতি শুরু হবে।
-            <Button variant="link" size="sm" className="h-auto p-0 max-md:h-10 max-md:px-1" onClick={plan.resume}>বাতিল করো</Button>
+            <Button variant="link" size="sm" className="h-auto p-0 touch:h-10 touch:px-1" onClick={plan.resume}>বাতিল করো</Button>
           </p>
         )}
       </CardContent>
@@ -449,7 +449,7 @@ export default function Routine(p: PlanProps) {
                 <ChevronDown className="fold-chevron size-4 shrink-0 text-muted-foreground" />
               </>}>
               <DayPlan day={d} topics={topics} act={act} live={isToday} />
-              {t.length > 0 && !isToday && <Button variant="link" size="sm" className="h-auto px-0 max-md:h-10 max-md:px-0" onClick={() => setJumping(d.n)}>আজকে দিন {bn(d.n)} ধরো</Button>}
+              {t.length > 0 && !isToday && <Button variant="link" size="sm" className="h-auto px-0 touch:h-10 touch:px-0" onClick={() => setJumping(d.n)}>আজকে দিন {bn(d.n)} ধরো</Button>}
             </Fold>
           );
         })}
